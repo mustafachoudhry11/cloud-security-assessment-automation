@@ -1,0 +1,9 @@
+{
+  "assessment_id": "LAB-CLOUD-2026-001",
+  "description": "Synthetic cloud inventory for portfolio demonstration only.",
+  "resources": [
+    {"resource_id":"lab-storage-001","provider":"Azure","resource_type":"Storage","public_access":true,"encryption_at_rest":true,"logging_enabled":false,"admin_port_exposed":false,"least_privilege":true},
+    {"resource_id":"lab-vm-002","provider":"AWS","resource_type":"Compute","public_access":false,"encryption_at_rest":false,"logging_enabled":true,"admin_port_exposed":true,"least_privilege":false},
+    {"resource_id":"lab-database-003","provider":"Azure","resource_type":"Database","public_access":false,"encryption_at_rest":true,"logging_enabled":false,"admin_port_exposed":false,"least_privilege":false}
+  ]
+}
