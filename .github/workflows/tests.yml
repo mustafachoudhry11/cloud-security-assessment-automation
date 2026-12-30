@@ -1,0 +1,48 @@
+name: Cloud assessment tests
+
+on:
+  push:
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "samples/**"
+      - ".github/workflows/tests.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "samples/**"
+      - ".github/workflows/tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download lab files through GitHub API
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const files = ['src/assess.py','tests/test_assess.py','samples/cloud-inventory.json'];
+            for (const file of files) {
+              const response = await github.rest.repos.getContent({
+                owner: context.repo.owner, repo: context.repo.repo, path: file, ref: 'main'
+              });
+              if (Array.isArray(response.data) || !response.data.content) throw new Error('Expected file: ' + file);
+              const destination = path.join(process.env.GITHUB_WORKSPACE, file);
+              fs.mkdirSync(path.dirname(destination), { recursive: true });
+              fs.writeFileSync(destination, Buffer.from(response.data.content, 'base64'));
+              core.info('Downloaded ' + file);
+            }
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Run assessment
+        run: python src/assess.py
